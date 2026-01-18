@@ -37,13 +37,12 @@ qt_add_qml_module(appTideBoardGame
         assets/images/white_rook.png
         assets/images/white_officer.png
         assets/images/white_general.png
-        SOURCES
-        SOURCES
+
 SOURCES board/Board.cpp board/board.h board/BoardUtil.cpp board/MoveGen.cpp
-SOURCES
 SOURCES controlledboard.h controlledboard.cpp
 SOURCES logger.h logger.cpp
 SOURCES util.h util.cpp
+SOURCES boardwrapper.h boardwrapper.cpp
 )
 
 # Qt for iOS sets MACOSX_BUNDLE_GUI_IDENTIFIER automatically since Qt 6.1.

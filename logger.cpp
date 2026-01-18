@@ -1,5 +1,5 @@
 #include "logger.h"
-#include "board/board.h"
+#include "./board/board.h"
 
 #include <iostream>
 

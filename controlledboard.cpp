@@ -8,7 +8,8 @@ ControlledBoard::ControlledBoard(QObject *parent)
 
 void ControlledBoard::makeMove(int origin, int destination) {
     const board::piece piece = this->board.getPieces()[origin];
-    this->board.makeMove(board::move(piece, origin, destination));
+    board::move move = {piece, static_cast<byte>(origin), static_cast<byte>(destination)};
+    this->board.makeMove(move);
     this->m_isWhite = !this->m_isWhite;
 
     emit isWhiteChanged();

@@ -16,8 +16,6 @@ Item {
     //Rust-style enums would be nice here, a -1 means no index selected
     property int tileIndexSelected: -1
 
-    property var validMoveIndices: null
-
     Rectangle {
         id: board
         width: root.tileSize * 7
@@ -48,36 +46,34 @@ Item {
                     }
 
                     MouseArea {
-                        anchors.fill: parent
-
-                        hoverEnabled: true
                         id: hitbox
+                        anchors.fill: parent
+                        hoverEnabled: true
                         onClicked: {
-                            console.log("Square index: " + getIndex())
+                            console.log('Square index: ' + getIndex())
                             if (!root.pieceAlreadySelected) {
+                                console.log('Selecting piece')
                                 root.pieceAlreadySelected = true
                                 root.tileIndexSelected = getIndex()
-                                const bitboard = ControlledBoard.getMoveBitboardAtPos(getIndex());
-                                LOGGER.printBitboard(bitboard)
-                                root.validMoveIndices = root.bitboardToIndicesSet(bitboard)
+                                BoardWrapper.setMoveBitboard(root.tileIndexSelected);
                             } else {
                                 const moveDestination = getIndex()
                                 const moveOrigin = root.tileIndexSelected
                                 //There's already a piece highlighted, need to validate whether clickPos is a valid move
-                                if (root.validMoveIndices != null && root.validMoveIndices.has(moveDestination)) {
-                                    ControlledBoard.makeMove(moveOrigin, moveDestination)
+                                if (BoardWrapper.isInMoveBitboard(getIndex())) {
+                                    BoardWrapper.makeMove(moveOrigin, moveDestination)
                                     console.log('Made move')
 
                                     //Resets piece moving information to default state
                                     root.pieceAlreadySelected = false
                                     root.tileIndexSelected = -1
-                                    root.validMoveIndices = null
                                 } else {
                                     //Deselects piece? Probably change this functionality/feature later
+                                    console.log('Deselecting piece')
                                     root.pieceAlreadySelected = false
                                     root.tileIndexSelected = -1
-                                    root.validMoveIndices = null
                                 }
+                                BoardWrapper.resetMoveBitboard()
                             }
                         }
 
@@ -107,7 +103,7 @@ Item {
                             source: root.getPiece(getIndex())
 
                             Component.onCompleted: {
-                                ControlledBoard.boardChanged.connect(function() {
+                                BoardWrapper.boardChanged.connect(function() {
                                     source = root.getPiece(getIndex())
                                 })
                             }
@@ -119,10 +115,15 @@ Item {
                             smooth: false
                             source: root.moveIndicatorSprite
 
-                            //Not null check just for safety
-                            visible: root.validMoveIndices != null
-                                     && root.pieceAlreadySelected
-                                     && root.validMoveIndices.has(getIndex())
+                            visible: root.pieceAlreadySelected
+                                     && BoardWrapper.isInMoveBitboard(getIndex())
+
+                            Component.onCompleted: {
+                                BoardWrapper.validMovesChanged.connect(function() {
+                                    visible = root.pieceAlreadySelected
+                                              && BoardWrapper.isInMoveBitboard(getIndex())
+                                })
+                            }
                         }
                     }
                 }
@@ -145,12 +146,11 @@ Item {
                 set.add(i);
             }
         }
-        set.forEach(s => console.log(s));
         return set;
     }
 
     function getPiece(index) {
-        const str = ControlledBoard.getPieceResource(index)
+        const str = BoardWrapper.getPiece(index)
         if (str === '') {
             return ''
         } else {

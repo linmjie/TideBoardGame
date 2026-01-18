@@ -13,7 +13,7 @@ Window {
 
     Board {
         anchors.centerIn: parent
-        tileSize: 120
+        tileSize: 100
         tileSprite: expandPath('tile')
         tileClickingSprite: expandPath('tile_clicking')
         tileHoverSprite: expandPath('tile_select')

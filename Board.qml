@@ -131,24 +131,6 @@ Item {
         }
     }
 
-    //Most returns from c++ logic will be in the form of full bitboards
-    //All frontend logic is done with indices, ex. move bitboards -> set of indices to show move dot
-    //Don't we love Javascript
-    function bitboardToIndicesSet(bitboard) {
-        const set = new Set();
-
-        //Bitboards are 7x7, 49 bits
-        for (let i = 0; i < 49; i++) {
-            //const bit = (bitboard >> i) & 1;
-            const bit = UTIL.getBit(bitboard, i);
-
-            if (bit > 0) {
-                set.add(i);
-            }
-        }
-        return set;
-    }
-
     function getPiece(index) {
         const str = BoardWrapper.getPiece(index)
         if (str === '') {

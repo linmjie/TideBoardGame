@@ -1,0 +1,3 @@
+[submodule "board"]
+    path = board
+    url = https://github.com/linmjie/Board_Research_TideFair2026.git
